@@ -95,11 +95,16 @@ class QuoteController extends Controller
             ->with(['anonymity', 'items.rfqItem'])
             ->get();
 
+        // نرخ عوارض از کد HS استعلام (جدول trade_hs_codes) — در فاز ۳ نرخ مقصد/کشور اضافه می‌شود.
+        $dutyRate = $rfq->hs_code_id
+            ? (float) (\App\Trade\Models\HsCode::query()->find($rfq->hs_code_id)?->duty_rate ?? 0)
+            : 0.0;
+
         $entries = $quotes->map(fn (Quote $q) => [
             'quote' => $q,
-            // MVP: هزینه‌های حمل/بیمه/عوارض هنوز دستی‌اند؛ در فاز ۳ از جداول freight/duty می‌آیند.
+            // MVP: هزینه‌های حمل/بیمه هنوز دستی‌اند؛ در فاز ۳ از جداول freight/duty می‌آیند.
             'costs' => [
-                'duty_rate' => (float) ($q->supplier?->hsDutyRate ?? 0),
+                'duty_rate' => $dutyRate,
             ],
         ])->all();
 

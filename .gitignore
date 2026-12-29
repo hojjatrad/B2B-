@@ -13,3 +13,8 @@
 /.idea
 /.vscode
 *.log
+
+/mvp/data/
+*.db
+*.db-wal
+*.db-shm
