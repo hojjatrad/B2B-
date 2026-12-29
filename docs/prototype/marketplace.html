@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پروتوتایپ بازارگاه B2B صادرات‌محور — دادهٔ نمایشی</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#0f4c81; --brand-2:#0b3a63; --accent:#b8860b;
+    --ok:#0f766e; --warn:#b45309; --danger:#b91c1c; --soft:#eef2f6;
+    --r:10px; --sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.7}
+  a{color:var(--brand)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar{display:flex;align-items:center;gap:18px;padding:12px 0}
+  .brand{font-weight:800;font-size:17px;color:var(--brand);display:flex;align-items:center;gap:9px}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--brand),var(--accent));
+              display:grid;place-items:center;color:#fff;font-size:13px}
+  .roles{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:10px}
+  .roles button{border:0;background:transparent;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13px}
+  .roles button.on{background:#fff;color:var(--brand);box-shadow:var(--sh)}
+  .demo{margin-inline-start:auto;font-size:12px;color:var(--warn);background:#fffbeb;border:1px solid #fde68a;
+        padding:4px 10px;border-radius:999px;font-weight:700}
+  nav.tabs{display:flex;gap:6px;padding:9px 0 0;overflow-x:auto}
+  nav.tabs button{border:0;background:transparent;padding:9px 14px;border-radius:9px 9px 0 0;cursor:pointer;
+                 color:var(--muted);font-weight:700;font-size:13.5px;white-space:nowrap;border-bottom:2px solid transparent}
+  nav.tabs button.on{color:var(--brand);border-bottom-color:var(--brand);background:#fff}
+  main{padding:22px 0 60px}
+  section.screen{display:none}
+  section.screen.on{display:block}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+  .card h3{margin:0 0 10px;font-size:15px}
+  .card .sub{color:var(--muted);font-size:12.5px;margin-top:-6px;margin-bottom:12px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:700}
+  .muted{color:var(--muted)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--muted)}
+  .badge.ok{background:#e7f6f3;color:var(--ok)}
+  .badge.warn{background:#fff4e5;color:var(--warn)}
+  .badge.danger{background:#fdeaea;color:var(--danger)}
+  .badge.brand{background:#e8f0f8;color:var(--brand)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;
+       font-weight:700;font-size:13px}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-2)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 4px;color:#374151}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #cfe0f2;border-color:var(--brand)}
+  .steps{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .step{flex:1;min-width:110px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12.5px;color:var(--muted)}
+  .step.on{background:#e8f0f8;border-color:var(--brand);color:var(--brand);font-weight:800}
+  .funnel{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  @media(max-width:900px){.funnel{grid-template-columns:repeat(2,1fr)}}
+  .fcol{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px;text-align:center}
+  .fcol b{display:block;font-size:20px;color:var(--brand)}
+  .fcol span{font-size:11.5px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:12px;font-weight:700;background:#fafbfc}
+  tr:hover td{background:#fafcff}
+  .anon{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;font-size:12px}
+  .score{font-weight:800;color:var(--ok)}
+  .bar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:var(--brand)}
+  .reason{font-size:12px;color:var(--muted);margin-top:4px}
+  .reason b{color:#374151}
+  .quote-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
+  .quote-card.win{border-color:var(--ok);box-shadow:0 0 0 2px #e7f6f3}
+  .quote-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .price{font-size:20px;font-weight:800;color:var(--brand)}
+  .landed{font-size:12px;color:var(--muted);margin-top:2px}
+  .landed b{color:var(--ink)}
+  .contract{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.contract{grid-template-columns:1fr}}
+  .doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+  .doc h4{margin:0 0 6px;font-size:14.5px}
+  .doc .party{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .doc ul{margin:8px 0;padding-inline-start:20px;font-size:13px}
+  .doc li{margin:3px 0}
+  .linked{border-inline-start:3px solid var(--accent)}
+  .sig{margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:9px;font-size:12px;background:#fafbfc}
+  .toast{position:fixed;bottom:20px;inset-inline-start:50%;transform:translateX(50%);
+         background:#111827;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;box-shadow:var(--sh);
+         opacity:0;pointer-events:none;transition:.25s;z-index:50}
+  .toast.on{opacity:1;bottom:34px}
+  .notice{background:#eef2f6;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .notice.warn{background:#fffbeb;border-color:#fde68a;color:var(--warn)}
+  .flex{display:flex;align-items:center;gap:10px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .mt{margin-top:14px}
+  .pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="logo">B2B</span> بازارگاه صادرات‌محور</div>
+      <div class="roles" id="roles">
+        <button data-role="buyer" class="on">خریدار</button>
+        <button data-role="broker">کارگزار</button>
+        <button data-role="supplier">تأمین‌کننده</button>
+      </div>
+      <span class="demo">دادهٔ نمایشی — نه برای استفادهٔ واقعی</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-s="buyer-rfq" class="on">استعلام خریدار</button>
+      <button data-s="broker-dash">داشبورد کارگزار</button>
+      <button data-s="broker-match">تطبیق با دلیل</button>
+      <button data-s="buyer-quotes">مقایسهٔ بی‌نام</button>
+      <button data-s="supplier-invite">دعوت‌های تأمین‌کننده</button>
+      <button data-s="deal-contract">قرارداد پشت‌به‌پشت</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ۱) استعلام خریدار -->
+  <section class="screen on" id="buyer-rfq">
+    <div class="notice">این پروتوتایپ برای دیدن <b>ساختار محصول</b> ساخته شده است. اعداد و نام‌ها ساختگی‌اند.</div>
+    <div class="card">
+      <div class="steps">
+        <div class="step on">۱ کالا</div><div class="step">۲ مقدار و کیفیت</div>
+        <div class="step">۳ تجاری</div><div class="step">۴ انتشار</div>
+      </div>
+      <h3>استعلام جدید (RFQ)</h3>
+      <p class="sub">خریدار: شرکت پارس‌تجارت (بی‌نام در خروجی تأمین‌کنندگان) — سطح محرمانگی: <span class="badge warn">محرمانه</span></p>
+      <div class="grid g2">
+        <div>
+          <label>عنوان کالا</label><input value="ورق گالوانیزه ۰٫۵ میل">
+          <label>دسته / کد HS</label><select><option>فولاد و مصالح ساختمانی — 7210 (پیشنهاد سیستم)</option></select>
+          <label>توضیح فنی</label><textarea rows="3">استاندارد ASTM A653، پوشش ۲۰ میکرون، عرض ۱۰۰۰ میلی‌متر</textarea>
+          <label>پیوست</label><input value="spec-sheet.pdf  (۲۴۰ کیلوبایت)">
+        </div>
+        <div>
+          <label>مقدار و واحد</label><input value="۲۰ تن  (تلورانس ±۲٪)">
+          <label>ارز</label><select><option>USD — دلار آمریکا</option></select>
+          <label>اینکوترم</label><select><option>FOB بندرعباس</option></select>
+          <label>مقصد</label><input value="بندر ام‌القصر، عراق">
+          <label>شرایط پرداخت</label><select><option>۳۰٪ پیش‌پرداخت، ۷۰٪ مقابل بارنامه</option></select>
+          <label>تاریخ نیاز</label><input value="۱۴۰۵/۰۳/۱۵">
+        </div>
+      </div>
+      <div class="btnrow mt">
+        <button class="btn primary" onclick="toast('استعلام RFQ-1404-0188 ثبت و وارد صف تطبیق شد')">ثبت استعلام</button>
+        <button class="btn" onclick="go('broker-dash')">مشاهدهٔ کارگزار</button>
+        <span class="pill">دستیار: ۳ فیلد حیاتی کامل شد</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ۲) داشبورد کارگزار -->
+  <section class="screen" id="broker-dash">
+    <div class="grid g4">
+      <div class="card"><div class="muted">استعلام جدید</div><b style="font-size:22px;color:var(--brand)">۷</b></div>
+      <div class="card"><div class="muted">در حال تطبیق</div><b style="font-size:22px;color:var(--warn)">۳</b></div>
+      <div class="card"><div class="muted">در انتظار پیشنهاد</div><b style="font-size:22px;color:var(--accent)">۲</b></div>
+      <div class="card"><div class="muted">در انتظار امضا</div><b style="font-size:22px;color:var(--ok)">۱</b></div>
+    </div>
+    <div class="card mt">
+      <h3>قیف معاملات</h3><p class="sub">شمارنده و SLA هر ستون</p>
+      <div class="funnel">
+        <div class="fcol"><b>۷</b><span>استعلام جدید</span></div>
+        <div class="fcol"><b>۳</b><span>در حال تطبیق</span></div>
+        <div class="fcol"><b>۵</b><span>پیشنهاد دریافت</span></div>
+        <div class="fcol"><b>۴</b><span>ارسال به خریدار</span></div>
+        <div class="fcol"><b>۲</b><span>مذاکره</span></div>
+        <div class="fcol"><b>۲</b><span>قرارداد</span></div>
+        <div class="fcol"><b>۱</b><span>حمل/تسویه</span></div>
+      </div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card">
+        <h3>کارتابل من</h3>
+        <div class="kv"><span>استعلام RFQ-1404-0188</span><span class="badge warn">۳ ساعت بی‌پاسخ</span></div>
+        <div class="kv"><span>پیشنهاد Q-1404-0417</span><span class="badge">در انتظار تأیید</span></div>
+        <div class="kv"><span>مدرک شرکت آریا‌فولاد</span><span class="badge danger">منقضی در ۱۲ روز</span></div>
+        <div class="kv"><span>محموله SHP-2201</span><span class="badge warn">تأخیر ۲ روزه</span></div>
+        <div class="btnrow mt"><button class="btn primary sm" onclick="go('broker-match')">تطبیق هوشمند</button></div>
+      </div>
+      <div class="card">
+        <h3>هشدارها</h3>
+        <div class="notice warn">«استعلام RFQ-1404-0188» فقط ۲ تأمین‌کنندهٔ واجدشرط دارد — ریسک تک‌منبعی. جذب تأمین‌کننده لازم است.</div>
+        <div class="notice">قیمت یک پیشنهاد ۳۵٪ زیر میانهٔ دسته است — احتمال مغایرت مشخصات یا خطای تایپی.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ۳) تطبیق با دلیل -->
+  <section class="screen" id="broker-match">
+    <div class="card">
+      <div class="between">
+        <h3>تطبیق استعلام RFQ-1404-0188 — ورق گالوانیزه ۲۰ تن، FOB بندرعباس → عراق</h3>
+        <div class="btnrow">
+          <button class="btn" onclick="toast('۳ تأمین‌کننده انتخاب شد')">دعوت گروهی</button>
+          <button class="btn primary" onclick="toast('دعوت‌ها ارسال شد')">ارسال دعوت</button>
+        </div>
+      </div>
+      <p class="sub">فیلتر سخت: کد HS 7210 · ظرفیت ≥ ۲۰ تن · گواهی مبدأ برای عراق · تأیید سطح ۲</p>
+      <div id="matchList"></div>
+      <div class="notice mt">وزن‌ها در پنل مدیریت قابل تنظیم است. «نادیده‌گرفتن با دلیل» به مدل بازخورد یادگیری می‌رود.</div>
+    </div>
+  </section>
+
+  <!-- ۴) مقایسهٔ بی‌نام -->
+  <section class="screen" id="buyer-quotes">
+    <div class="notice">قاعدهٔ حداقل سه پیشنهاد: تا سه پیشنهاد معتبر نباشد، نتیجه به خریدار نشان داده نمی‌شود. شماره‌ها تصادفی و مستقل از ترتیب ثبت‌اند.</div>
+    <div class="card">
+      <div class="between"><h3>پیشنهادهای بی‌نام — RFQ-1404-0188</h3>
+        <div class="btnrow"><button class="btn sm" onclick="toast('به‌ترین ارزش انتخاب شد')">انتخاب بهترین ارزش</button></div>
+      </div>
+      <p class="sub">مرتب‌سازی بر پایهٔ <b>بهای تمام‌شده در مقصد</b>، نه قیمت خام.</p>
+      <div id="quoteList" class="grid g3"></div>
+    </div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>محاسبهٔ بهای تمام‌شده (نمونه)</h3>
+        <div class="kv"><span>قیمت کالا (FOB)</span><b>$۱٬۲۴۰ / تن</b></div>
+        <div class="kv"><span>کرایهٔ دریایی تا ام‌القصر</span><b>$۹۵ / تن</b></div>
+        <div class="kv"><span>بیمه</span><b>$۱۲ / تن</b></div>
+        <div class="kv"><span>حقوق ورودی عراق (تخمینی)</span><b>$۷۸ / تن</b></div>
+        <div class="kv"><span>ترخیص و انبار</span><b>$۴۰ / تن</b></div>
+        <div class="kv"><span>ریسک کیفیت/کشور</span><b>$۲۲ / تن</b></div>
+        <div class="kv"><span><b>بهای تمام‌شده در مقصد</b></span><b style="color:var(--brand)">$۱٬۴۸۷ / تن</b></div>
+      </div>
+      <div class="card"><h3>چرا این مزیت رقابتی است</h3>
+        <p class="sub">کارگزار سنتی همین محاسبه را در اکسل و با تأخیر انجام می‌دهد. سیستم همهٔ پیشنهادها را به یک مبنا می‌آورد.</p>
+        <div class="kv"><span>کمترین قیمت خام</span><b>$۱٬۲۴۰ — اما تمام‌شدهٔ گران‌تر</b></div>
+        <div class="kv"><span>بهترین ارزش</span><b>$۱٬۴۸۷ تمام‌شده</b></div>
+        <div class="btnrow mt"><button class="btn sm" onclick="go('deal-contract')">ادامه تا قرارداد</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ۵) دعوت‌های تأمین‌کننده -->
+  <section class="screen" id="supplier-invite">
+    <div class="notice">تأمین‌کننده فقط استعلام‌های دعوت‌شده را می‌بیند. نام خریدار و قیمت نهایی برای او پنهان است.</div>
+    <div class="card">
+      <h3>دعوت‌های دریافتی — شرکت آریا‌فولاد</h3>
+      <table>
+        <thead><tr><th>شناسهٔ استعلام</th><th>کالا</th><th>مقدار</th><th>مقصد</th><th>مهلت پیشنهاد</th><th>وضعیت</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="anon">RFQ-1404-0188</span></td><td>ورق گالوانیزه ۰٫۵ میل</td><td>۲۰ تن</td><td>عراق</td><td>۲ روز</td><td><span class="badge brand">دعوت‌شده</span></td>
+              <td><button class="btn sm primary" onclick="toast('پیش‌نویس پیشنهاد از کاتالوگ ساخته شد')">پیش‌نویس پیشنهاد</button></td></tr>
+          <tr><td><span class="anon">RFQ-1404-0179</span></td><td>لولهٔ فولادی SCH40</td><td>۱۵ تن</td><td>امارات</td><td>۴ روز</td><td><span class="badge ok">پیشنهاد ارسالی</span></td>
+              <td><button class="btn sm" onclick="toast('پیشنهاد Q-1404-0392')">مشاهده</button></td></tr>
+          <tr><td><span class="anon">RFQ-1404-0165</span></td><td>تیرآهن ۸ میل</td><td>۴۰ تن</td><td>عمان</td><td>منقضی</td><td><span class="badge">منقضی</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="notice mt">بازخورد هوشمند: «برای این حجم و مقصد، بازهٔ رقابتی حدود $۱٬۲۲۰ تا $۱٬۳۰۰ است.» (بدون افشای پیشنهاد دیگران)</div>
+    </div>
+  </section>
+
+  <!-- ۶) قرارداد پشت‌به‌پشت -->
+  <section class="screen" id="deal-contract">
+    <div class="notice">از یک پیشنهاد برنده، دو قرارداد هم‌زمان و به هم لینک می‌شود. مغایرت مقدار/قیمت/زمان بین دو قرارداد هشدار می‌دهد.</div>
+    <div class="contract">
+      <div class="doc">
+        <h4>قرارداد تأمین (Tk-1404-0091)</h4>
+        <div class="party">خریدار: <b>شرکت بازرگاه صادرات (شما)</b> · فروشنده: تأمین‌کننده <span class="anon">SUP-8F31</span></div>
+        <ul>
+          <li class="linked">مقدار: <b>۲۰ تن</b></li>
+          <li class="linked">قیمت واحد: <b>$۱٬۲۴۰ FOB بندرعباس</b></li>
+          <li class="linked">زمان تحویل: <b>۲۱ روز</b></li>
+          <li>پرداخت: ۳۰٪ پیش‌پرداخت، ۷۰٪ مقابل بارنامه</li>
+          <li>اینکوترم: FOB — Incoterms 2020</li>
+          <li>تضمین: ضمانت‌نامهٔ ۵٪ از مبلغ</li>
+        </ul>
+        <div class="sig" id="sigSupply">وضعیت امضا: <span class="badge warn">در انتظار امضای تأمین‌کننده</span><br>هش سند: —</div>
+      </div>
+      <div class="doc">
+        <h4>قرارداد فروش (Tk-1404-0092)</h4>
+        <div class="party">فروشنده: <b>شرکت بازرگاه صادرات (شما)</b> · خریدار: <span class="anon">BUY-22C7</span> (نام برای تأمین‌کننده پنهان)</div>
+        <ul>
+          <li class="linked">مقدار: <b>۲۰ تن</b></li>
+          <li class="linked">قیمت واحد: <b>$۱٬۳۱۰ CIF ام‌القصر</b></li>
+          <li class="linked">زمان تحویل: <b>۳۵ روز</b></li>
+          <li>پرداخت: LC / ۳۰٪ پیش‌پرداخت</li>
+          <li>اینکوترم: CIF — Incoterms 2020</li>
+          <li>حاشیهٔ کارگزار: <span class="badge">فقط برای مدیر</span></li>
+        </ul>
+        <div class="sig" id="sigSale">وضعیت امضا: <span class="badge ok">امضاشده (OTP + هش)</span><br>هش: <span class="anon">sha256:9f2c…a41b</span></div>
+      </div>
+    </div>
+    <div class="btnrow mt">
+      <button class="btn primary" onclick="sign()">امضای الکترونیک قرارداد تأمین</button>
+      <button class="btn" onclick="toast('چک‌لیست: مدارک مقصد، تأیید انطباق، تأیید مالی')">چک‌لیست پیش از امضا</button>
+      <span class="pill">نسخهٔ امضاشده هرگز بازنویسی نمی‌شود</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MATCH = [
+  {code:'SUP-8F31', name:'آریا‌فولاد (احرازشده)', score:94, cap:'ظرفیت آزاد ۱۲۰ تن', certs:'ISO 9001 · گواهی مبدأ', reasons:['دسته و کد HS یکسان','۳ معاملهٔ موفق با مقصد عراق','ISO 9001 دارد','ظرفیت آزاد ۴۰ تن']},
+  {code:'SUP-41A9', name:'پارس‌استیل (احرازشده)', score:88, cap:'ظرفیت آزاد ۶۰ تن', certs:'ISO 9001 · CE', reasons:['دسته یکسان','سابقهٔ تحویل به‌موقع ۹۶٪','قیمت تاریخی نزدیک به میانه']},
+  {code:'SUP-77D2', name:'تجارت‌فلز جنوب', score:81, cap:'ظرفیت آزاد ۲۵ تن', certs:'گواهی بهداشتی', reasons:['کد HS یکسان','ظرفیت روی حداقل است','بدون سابقهٔ عراق']},
+  {code:'SUP-1B04', name:'مهر فولاد شرق', score:63, cap:'ظرفیت آزاد ۵ تن', certs:'—', reasons:['فیلتر سخت: ظرفیت ناکافی','رد شد (کاندید نیست)']}
+];
+const QUOTES = [
+  {q:'Q-1404-0417', sup:'SUP-8F31', price:1240, inc:'FOB بندرعباس', lead:'۲۱ روز', valid:'۱۰ روز', pay:'۳۰٪ پیش‌پرداخت', fit:94, docs:'COA, ISO', landed:1487, win:true},
+  {q:'Q-1404-0423', sup:'SUP-41A9', price:1265, inc:'FOB بندرعباس', lead:'۲۴ روز', valid:'۷ روز', pay:'۲۵٪ پیش‌پرداخت', fit:88, docs:'COA', landed:1502, win:false},
+  {q:'Q-1404-0431', sup:'SUP-77D2', price:1310, inc:'CIF ام‌القصر', lead:'۳۰ روز', valid:'۵ روز', pay:'۵۰٪ پیش‌پرداخت', fit:81, docs:'COA, بیمه', landed:1531, win:false}
+];
+function renderMatch(){
+  document.getElementById('matchList').innerHTML = MATCH.map(m=>`
+    <div class="card" style="margin-bottom:12px">
+      <div class="between">
+        <div class="flex">
+          <span class="anon">${m.code}</span>
+          <b>${m.name}</b>
+          <span class="badge brand">${m.cap}</span>
+          <span class="badge">${m.certs}</span>
+        </div>
+        <div class="flex">
+          <span class="score">${m.score}٪</span>
+          <button class="btn sm ${m.score<70?'':'primary'}" ${m.score<70?'disabled':''}
+            onclick="toast('${m.code} به استعلام دعوت شد')">${m.score<70?'حذف (فیلتر سخت)':'دعوت'}</button>
+        </div>
+      </div>
+      <div class="bar mt"><i style="width:${m.score}%"></i></div>
+      <div class="reason"><b>دلیل:</b> ${m.reasons.join(' · ')}</div>
+    </div>`).join('');
+}
+function renderQuotes(){
+  document.getElementById('quoteList').innerHTML = QUOTES.map(x=>`
+    <div class="quote-card ${x.win?'win':''}">
+      <div class="quote-head">
+        <div><span class="anon">${x.q}</span> <span class="badge">تأمین‌کننده ${x.sup}</span></div>
+        ${x.win?'<span class="badge ok">بهترین ارزش</span>':''}
+      </div>
+      <div class="price">$${x.price.toLocaleString('en-US')}</div>
+      <div class="muted">${x.inc}</div>
+      <div class="landed">بهای تمام‌شده: <b>$${x.landed.toLocaleString('en-US')} / تن</b></div>
+      <div class="kv"><span>زمان تحویل</span><b>${x.lead}</b></div>
+      <div class="kv"><span>اعتبار</span><b>${x.valid}</b></div>
+      <div class="kv"><span>پرداخت</span><b>${x.pay}</b></div>
+      <div class="kv"><span>امتیاز انطباق</span><b class="score">${x.fit}٪</b></div>
+      <div class="kv"><span>مدارک</span><b>${x.docs}</b></div>
+      <div class="btnrow mt">
+        <button class="btn sm primary" onclick="go('deal-contract')">انتخاب</button>
+        <button class="btn sm" onclick="toast('اتاق مذاکره باز شد (بی‌نام)')">مذاکره</button>
+      </div>
+    </div>`).join('');
+}
+function go(id){
+  document.querySelectorAll('section.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(window.__t); window.__t=setTimeout(()=>t.classList.remove('on'),2400);
+}
+function sign(){
+  const el=document.getElementById('sigSupply');
+  el.innerHTML='وضعیت امضا: <span class="badge ok">امضاشده (OTP + هش)</span><br>هش: <span class="anon">sha256:4d7a…9c02</span>';
+  toast('قرارداد تأمین امضا و به قرارداد فروش لینک شد');
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+document.querySelectorAll('#roles button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#roles button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  toast('نمای نقش: '+b.textContent);
+});
+renderMatch(); renderQuotes();
+</script>
+</body>
+</html>
