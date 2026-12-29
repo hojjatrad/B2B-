@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* محصول RTL و فارسی است؛ برای طرف خارجی LTR با html[dir="ltr"] تنظیم می‌شود. */
+body {
+    font-family: Vazirmatn, Tahoma, ui-sans-serif, system-ui, sans-serif;
+}
