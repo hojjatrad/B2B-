@@ -1,8 +1,15 @@
 // فرانت‌اند SPA بازارگاه — Vanilla JS (RTL فارسی)، مصرف‌کنندهٔ API در /api
 const $app = document.getElementById('app');
 
+let memToken = '';
+const tokenStore = {
+    get() { try { return localStorage.getItem('mvp_token') || memToken || ''; } catch { return memToken || ''; } },
+    set(v) { memToken = v; try { localStorage.setItem('mvp_token', v); } catch { /* در دسترس نیست */ } },
+    clear() { memToken = ''; try { localStorage.removeItem('mvp_token'); } catch { /* در دسترس نیست */ } },
+};
+
 const S = {
-    token: localStorage.getItem('mvp_token') || '',
+    token: tokenStore.get(),
     user: null,
     myCompanies: [],
     companies: [],
@@ -69,7 +76,12 @@ async function api(path, method = 'GET', body) {
         opts.headers['Content-Type'] = 'application/json';
         opts.body = JSON.stringify(body);
     }
-    const res = await fetch(path, opts);
+    let res;
+    try {
+        res = await fetch(path, opts);
+    } catch {
+        throw new Error('اتصال به سرور برقرار نشد؛ لطفاً صفحه را تازه‌سازی کنید و دوباره تلاش کنید.');
+    }
     let data = {};
     try { data = await res.json(); } catch { /* ignore */ }
     if (!res.ok) throw new Error(data.error || `خطای ${res.status}`);
@@ -86,9 +98,9 @@ async function loadAll() {
     const me = await api('/api/auth/me');
     S.user = me.user;
     S.myCompanies = me.companies || [];
-    S.categories = (await api('/api/categories')).categories || [];
-    S.companies = (await api('/api/companies')).companies || [];
-    S.rfqs = (await api('/api/rfqs')).rfqs || [];
+    S.categories = (await api('/api/categories').catch(() => ({ categories: [] }))).categories || [];
+    S.companies = (await api('/api/companies').catch(() => ({ companies: [] }))).companies || [];
+    S.rfqs = (await api('/api/rfqs').catch(() => ({ rfqs: [] }))).rfqs || [];
     S.invitations = (await api('/api/invitations').catch(() => ({ invitations: [] }))).invitations || [];
     S.quotes = (await api('/api/quotes').catch(() => ({ quotes: [] }))).quotes || [];
     S.deals = (await api('/api/deals').catch(() => ({ deals: [] }))).deals || [];
@@ -111,16 +123,24 @@ async function loadAll() {
     }
 }
 
-async function doLogin(email, password) {
-    const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-    });
+async function doLogin(emailRaw, passwordRaw) {
+    const email = normalizeCredential(emailRaw);
+    const password = normalizeCredential(passwordRaw);
+    const loginBody = JSON.stringify({ email, password });
+    let res;
+    try {
+        res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: loginBody });
+    } catch {
+        try {
+            res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: loginBody });
+        } catch {
+            throw new Error('اتصال به سرور برقرار نشد. لطفاً چند لحظه صبر کنید و دوباره تلاش کنید.');
+        }
+    }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'ورود ناموفق بود.');
     S.token = data.token;
-    localStorage.setItem('mvp_token', S.token);
+    tokenStore.set(S.token);
     await loadAll();
     S.toast = { type: 'ok', msg: `خوش آمدید، ${S.user.name} (${ROLE_FA[S.user.role] || S.user.role})` };
     render();
@@ -128,9 +148,38 @@ async function doLogin(email, password) {
 
 function logout() {
     S.token = '';
-    localStorage.removeItem('mvp_token');
+    tokenStore.clear();
     S.user = null;
     render();
+}
+
+// ---------------------------------------------------------------- آیکون‌ها و ابزار ورودی
+const ICONS = {
+    gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+    clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+    truck: '<path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"/><path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/>',
+    message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4M12 16h.01"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+};
+
+function icon(name, color = '#0284c7', small = false) {
+    return `<span class="icon-chip${small ? ' sm' : ''}" style="--ic:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg></span>`;
+}
+
+/** تبدیل ارقام فارسی/عربی به لاتین و حذف فاصلهٔ ابتدا/انتها — برای ورود روی صفحه‌کلید فارسی. */
+function normalizeCredential(v) {
+    return String(v ?? '')
+        .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[＠﹫]/g, '@')
+        .trim();
 }
 
 // ---------------------------------------------------------------- نماها
@@ -150,14 +199,14 @@ function loginView() {
     ];
     return `
     <div class="login-wrap"><div class="login-card">
-        <h1>بازارگاه B2B صادراتی</h1>
+        <h1>${icon('award', '#0369a1')} بازارگاه B2B صادراتی</h1>
         <p>میز معاملهٔ دیجیتالِ کارگزار صادرات — استعلام بی‌نام، تطبیق با دلیل، قرارداد پشت‌به‌پشت و امانی مرحله‌ای.</p>
         <form id="login-form">
             <label class="field">ایمیل
-                <input id="login-email" type="email" required placeholder="broker@demo.ir" dir="ltr">
+                <input id="login-email" type="email" required autocomplete="username" inputmode="email" placeholder="broker@demo.ir" dir="ltr">
             </label>
             <label class="field">رمز عبور
-                <input id="login-password" type="password" required placeholder="demo1234" dir="ltr">
+                <input id="login-password" type="password" required autocomplete="current-password" placeholder="demo1234" dir="ltr">
             </label>
             <button class="btn" type="submit" style="width:100%;justify-content:center">ورود</button>
         </form>
@@ -182,12 +231,26 @@ function toastHtml() {
 
 function headerHtml() {
     const unread = S.notifications.filter((n) => !n.read_at).length;
+    const navLink = (href, ic, color, label) =>
+        `<a class="topnav-link" href="${href}">${icon(ic, color, true)}<span>${label}</span></a>`;
+    const quotesHref = isBroker() ? '#panel-quotes' : '#panel-supplier';
+    const nav = [
+        isBroker() ? navLink('#panel-dashboard', 'gauge', '#7c3aed', 'میز کار') : '',
+        navLink('#panel-companies', 'building', '#0284c7', 'شرکت‌ها'),
+        navLink('#panel-rfqs', 'file', '#059669', 'استعلام‌ها'),
+        isBroker() ? navLink('#panel-matching', 'users', '#e11d48', 'تطبیق') : '',
+        (isBroker() || S.user.role === 'supplier') ? navLink(quotesHref, 'send', '#ea580c', 'پیشنهادها') : '',
+        navLink('#panel-deals', 'award', '#4f46e5', 'معاملات و قراردادها'),
+        navLink('#panel-shipments', 'truck', '#0891b2', 'حمل‌ونقل'),
+        navLink('#panel-threads', 'message', '#db2777', 'اتاق معامله'),
+        navLink('#panel-notifications', 'bell', '#d97706', 'اعلان‌ها'),
+    ].join('');
     return `<header class="topbar"><div class="topbar-inner">
-        <div class="brand">بازارگاه B2B صادراتی<small>میز معاملهٔ کارگزار — نسخهٔ اجرایی MVP</small></div>
+        <div class="brand">${icon('award', '#0369a1')}<span>بازارگاه B2B صادراتی<small>میز معاملهٔ کارگزار — نسخهٔ اجرایی</small></span></div>
         <div class="spacer"></div>
         <span class="user-chip"><b>${esc(S.user.name)}</b> · ${esc(ROLE_FA[S.user.role] || S.user.role)}${unread ? ` · <span class="badge warn">${num(unread)} اعلان خوانده‌نشده</span>` : ''}</span>
         <button class="btn secondary small" data-action="logout">خروج</button>
-    </div></header>`;
+    </div><nav class="topnav">${nav}</nav></header>`;
 }
 
 function dashboardPanel() {
@@ -195,7 +258,7 @@ function dashboardPanel() {
     const f = S.dashboard.funnel || {};
     const t = S.dashboard.tasks || {};
     const stat = (v, l, cls = '') => `<div class="stat ${cls}"><div class="v">${num(v)}</div><div class="l">${l}</div></div>`;
-    return `<section class="panel"><h2>میز کار کارگزار</h2>
+    return `<section class="panel" id="panel-dashboard"><h2>${icon('gauge', '#7c3aed')} میز کار کارگزار</h2>
         <p class="hint">قیف معاملات و کارتابل امروز.</p>
         <div class="cards">
             ${stat(f.draft, 'استعلام پیش‌نویس')}
@@ -228,7 +291,7 @@ function companiesPanel() {
     const myOptions = (privileged ? S.companies : S.myCompanies)
         .map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
 
-    return `<section class="panel"><h2>شرکت‌ها و احراز هویت (KYB)</h2>
+    return `<section class="panel" id="panel-companies"><h2>${icon('building', '#0284c7')} شرکت‌ها و احراز هویت</h2>
         <p class="hint">ثبت شرکت‌محور است؛ سطح معامله بر اساس اعتماد و تأیید مدارک کنترل می‌شود.</p>
         <div class="table-wrap"><table><thead><tr><th>شرکت</th><th>کشور</th><th>وضعیت احراز</th><th>اعتماد</th><th>کارت بازرگانی</th><th>اقدام</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="6" class="empty">شرکتی ثبت نشده است.</td></tr>`}</tbody></table></div>
@@ -285,7 +348,7 @@ function rfqsPanel() {
         <label class="field">واحد<input name="item_unit_${i}" value="ton"></label>
     </div>`).join('');
 
-    return `<section class="panel"><h2>استعلام‌ها (RFQ)</h2>
+    return `<section class="panel" id="panel-rfqs"><h2>${icon('file', '#059669')} استعلام‌ها</h2>
         <p class="hint">مشخصات دقیق‌تر یعنی قیمت دقیق‌تر؛ نام خریدار به تأمین‌کننده بی‌نام می‌رسد.</p>
         <div class="table-wrap"><table><thead><tr><th>استعلام</th><th>ارز / اینکوترم</th><th>مقدار کل</th><th>وضعیت</th><th>اقدام</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="5" class="empty">استعلامی وجود ندارد.</td></tr>`}</tbody></table></div>
@@ -345,7 +408,7 @@ function rfqDetailPanel() {
         ? `<div class="notice warn"><b>هشدارهای کیفیت استعلام:</b><ul style="margin:6px 0 0;padding-inline-start:18px">${S.rfqWarnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`
         : '';
 
-    return `<section class="panel"><h2>${esc(r.title)}</h2>
+    return `<section class="panel" id="panel-rfq-detail"><h2>${icon('clipboard', '#d97706')} ${esc(r.title)}</h2>
         <p class="hint">${esc(categoryName(r.category_id))} · مقصد: ${esc(r.destination_country || '—')} ${esc(r.destination_port || '')} · ${esc(r.currency)} / ${esc(r.incoterm || '—')} · ${st(r.status)}</p>
         ${warnings}
         <div class="table-wrap"><table><thead><tr><th>قلم</th><th>مقدار</th><th>مشخصات</th></tr></thead>
@@ -396,7 +459,7 @@ function matchingPanel() {
         ? `<details class="reasons" style="margin-top:10px"><summary>کاندیدهای حذف‌شده (${num(m.rejected.length)}) — فیلتر سخت</summary><ul>
             ${m.rejected.map((r) => `<li>${esc(r.company_name)}: ${esc((r.reasons || []).join('؛ '))}</li>`).join('')}
            </ul></details>` : '';
-    return `<section class="panel"><h2>نتیجهٔ تطبیق${rfq ? ` — ${esc(rfq.title)}` : ''}</h2>
+    return `<section class="panel" id="panel-matching"><h2>${icon('users', '#e11d48')} نتیجهٔ تطبیق${rfq ? ` — ${esc(rfq.title)}` : ''}</h2>
         <p class="hint">کاندید واجد شرط: ${num(m.candidate_count)} — امتیازها توضیح‌پذیرند و دلیل به‌ازای هر عامل ثبت می‌شود.</p>
         ${m.single_source_risk ? `<div class="notice bad">هشدار تک‌منبعی: کمتر از ۳ تأمین‌کنندهٔ واجد شرط وجود دارد؛ جذب تأمین‌کننده لازم است.</div>` : ''}
         <div class="table-wrap"><table><thead><tr><th>رتبه</th><th>تأمین‌کننده</th><th>امتیاز</th><th>وضعیت</th><th>دلیل</th><th>اقدام</th></tr></thead>
@@ -433,7 +496,7 @@ function supplierPanel() {
         <td>${st(q.status)}</td>
     </tr>`).join('');
 
-    return `<section class="panel"><h2>دعوت‌ها و پیشنهادهای من</h2>
+    return `<section class="panel" id="panel-supplier"><h2>${icon('send', '#ea580c')} دعوت‌ها و پیشنهادهای من</h2>
         <p class="hint">فقط استعلام‌هایی که کارگزار دعوت کرده‌اید قابل پیشنهاد است؛ پیشنهاد پس از تأیید کارگزار به‌صورت بی‌نام به خریدار می‌رسد.</p>
         <div class="table-wrap"><table><thead><tr><th>استعلام</th><th>شرکت من</th><th>وضعیت دعوت</th><th>مهلت</th><th>اقدام</th></tr></thead>
         <tbody>${invRows || `<tr><td colspan="5" class="empty">دعوتی دریافت نشده است.</td></tr>`}</tbody></table></div>
@@ -480,7 +543,7 @@ function brokerQuotesPanel() {
                 ${q.status === 'approved' ? `<button class="btn small" data-action="quote-create-deal" data-id="${q.id}" data-rfq="${q.rfq_id}">ایجاد معامله (برنده)</button>` : ''}
             </div></td></tr>`;
     }).join('');
-    return `<section class="panel"><h2>پیشنهادها (نمای کارگزار)</h2>
+    return `<section class="panel" id="panel-quotes"><h2>${icon('check', '#0d9488')} پیشنهادها</h2>
         <p class="hint">خریدار فقط پس از تأیید حداقل ۳ پیشنهاد، نمای بی‌نام را می‌بیند. حاشیهٔ شما فقط این‌جا قابل مشاهده است.</p>
         <div class="table-wrap"><table><thead><tr><th>شماره پیشنهاد</th><th>تأمین‌کننده</th><th>استعلام</th><th>قیمت واحد</th><th>مبلغ کل خرید</th><th>وضعیت</th><th>اقدام</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="7" class="empty">پیشنهادی ثبت نشده است.</td></tr>`}</tbody></table></div>
@@ -508,7 +571,7 @@ function contractCard(c) {
         ${sigs.length ? `<div style="margin-top:8px;font-size:13px;color:var(--muted)">${sigs.map((sg) => `امضا: ${esc(companyName(sg.company_id))} (${esc(sg.method)})`).join(' · ')}</div>` : ''}
         ${canSign ? `<form id="sign-form-${c.id}" class="inline-form" style="margin-top:12px">
             <input type="hidden" name="company_id" value="${c.signer_company_id}">
-            <label class="field" style="flex:1 1 200px">کد تأیید پیامکی (OTP نمایشی: 123456)
+            <label class="field" style="flex:1 1 200px">کد تأیید پیامکی (کد نمایشی: 123456)
                 <input name="otp_code" value="123456" dir="ltr" required>
             </label>
             <button class="btn ok" type="submit">امضا و ثبت هش سند</button>
@@ -589,7 +652,7 @@ function dealsPanel() {
             ${S.dealEscrows[d.id] ? escrowHtml(d) : ''}
         </article>`;
     }).join('');
-    return `<section class="panel"><h2>معاملات و قراردادها</h2>
+    return `<section class="panel" id="panel-deals"><h2>${icon('award', '#4f46e5')} معاملات و قراردادها</h2>
         <p class="hint">دو قرارداد جدا (تأمین و فروش)؛ هیچ طرفی مبلغ یا طرف مقابل را نمی‌بیند. نسخهٔ امضاشده هرگز بازنویسی نمی‌شود.</p>
         ${cards || `<div class="empty">معامله‌ای وجود ندارد. کارگزار از پیشنهاد تأییدشده معامله می‌سازد.</div>`}
     </section>`;
@@ -627,7 +690,7 @@ function shipmentsPanel() {
         </div>`;
     }
 
-    return `<section class="panel"><h2>حمل‌ونقل و اسناد</h2>
+    return `<section class="panel" id="panel-shipments"><h2>${icon('truck', '#0891b2')} حمل‌ونقل و اسناد</h2>
         <p class="hint">رویدادهای محموله با تاریخ مؤثر ثبت می‌شود؛ اسناد (بارنامه، پکینگ‌لیست، گواهی مبدأ…) به معامله وصل‌اند.</p>
         <div class="table-wrap"><table><thead><tr><th>شناسه</th><th>مسیر</th><th>وضعیت</th><th>معامله</th><th>اقدام</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="5" class="empty">محموله‌ای ثبت نشده است.</td></tr>`}</tbody></table></div>
@@ -664,7 +727,7 @@ function threadsPanel() {
         </div>`;
     }
 
-    return `<section class="panel"><h2>اتاق معامله</h2>
+    return `<section class="panel" id="panel-threads"><h2>${icon('message', '#db2777')} اتاق معامله</h2>
         <p class="hint">خریدار و تأمین‌کننده هرگز در یک اتاق نیستند؛ همهٔ پیام‌ها از فیلتر تماس عبور می‌کنند.</p>
         ${isBroker() ? `<form id="thread-create-form" class="inline-form" style="margin-bottom:12px">
             <label class="field">معامله<select name="deal_id">${S.deals.map((d) => `<option value="${d.id}">#${d.id} — ${esc(d.title)}</option>`).join('')}</select></label>
@@ -684,7 +747,7 @@ function disputesPanel() {
         <td>${(isBroker() || S.user.role === 'arbitrator') && d.status === 'open'
             ? `<button class="btn ok small" data-action="dispute-resolve" data-id="${d.id}">حل اختلاف</button>` : ''}</td>
     </tr>`).join('');
-    return `<section class="panel"><h2>اختلاف‌ها و داوری</h2>
+    return `<section class="panel" id="panel-disputes"><h2>${icon('shield', '#dc2626')} اختلاف‌ها و داوری</h2>
         <p class="hint">با ثبت اختلاف، آزادسازی وجه امانی تا حل آن متوقف می‌شود.</p>
         <div class="table-wrap"><table><thead><tr><th>شناسه</th><th>معامله</th><th>دلیل</th><th>مبلغ</th><th>وضعیت</th><th>اقدام</th></tr></thead>
         <tbody>${rows || `<tr><td colspan="6" class="empty">اختلافی ثبت نشده است.</td></tr>`}</tbody></table></div>
@@ -693,12 +756,12 @@ function disputesPanel() {
 
 function notificationsPanel() {
     const rows = S.notifications.map((n) => `<tr style="${n.read_at ? '' : 'font-weight:600'}">
-        <td>${st(n.read_at ? 'closed' : 'open') === '' ? '' : ''}<span class="badge ${n.read_at ? 'ok' : 'warn'}">${n.read_at ? 'خوانده‌شده' : 'جدید'}</span></td>
+        <td><span class="badge ${n.read_at ? 'ok' : 'warn'}">${n.read_at ? 'خوانده‌شده' : 'جدید'}</span></td>
         <td><b>${esc(n.title)}</b><br><small>${esc(n.body || '')}</small></td>
         <td>${esc(n.created_at || '')}</td>
         <td>${n.read_at ? '' : `<button class="btn secondary small" data-action="notif-read" data-id="${n.id}">خواندن</button>`}</td>
     </tr>`).join('');
-    return `<section class="panel"><h2>اعلان‌ها</h2>
+    return `<section class="panel" id="panel-notifications"><h2>${icon('bell', '#d97706')} اعلان‌ها</h2>
         <div class="table-wrap"><table><thead><tr><th>وضعیت</th><th>عنوان</th><th>زمان</th><th></th></tr></thead>
         <tbody>${rows || `<tr><td colspan="4" class="empty">اعلانی نیست.</td></tr>`}</tbody></table></div>
     </section>`;
@@ -714,7 +777,12 @@ function layout() {
 }
 
 function render() {
-    $app.innerHTML = S.user ? layout() : loginView();
+    try {
+        $app.innerHTML = S.user ? layout() : loginView();
+    } catch (err) {
+        console.error(err);
+        $app.innerHTML = `<div class="login-wrap"><div class="login-card"><div class="notice bad">در نمایش صفحه خطایی رخ داد. لطفاً صفحه را تازه‌سازی کنید.</div><button class="btn" onclick="location.reload()">تازه‌سازی صفحه</button></div></div>`;
+    }
 }
 
 // ---------------------------------------------------------------- اقدامات و فرم‌ها
@@ -1091,7 +1159,7 @@ document.addEventListener('change', (e) => {
             await loadAll();
         } catch {
             S.token = '';
-            localStorage.removeItem('mvp_token');
+            tokenStore.clear();
             S.user = null;
             S.toast = { type: 'err', msg: 'نشست شما منقضی شده است؛ دوباره وارد شوید.' };
         }

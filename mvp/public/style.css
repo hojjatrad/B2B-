@@ -127,3 +127,43 @@ pre.json { background: #f8fafc; border: 1px solid var(--line); border-radius: 10
     .demo-grid { grid-template-columns: 1fr; }
     .panel { padding: 14px; }
 }
+
+/* ---- بهبودهای رابط: پس‌زمینه، منوی رنگی و آیکون‌ها ---- */
+html { scroll-behavior: smooth; }
+body { background: linear-gradient(180deg, #e0f2fe 0, #f1f5f9 340px); }
+input, select, textarea, button { font-family: inherit; }
+
+.icon-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 11px; flex: 0 0 auto;
+    background: #e0f2fe;
+    background: color-mix(in srgb, var(--ic, #0284c7) 14%, #fff);
+    border: 1px solid color-mix(in srgb, var(--ic, #0284c7) 32%, #fff);
+}
+.icon-chip svg { width: 20px; height: 20px; }
+.icon-chip.sm { width: 26px; height: 26px; border-radius: 8px; }
+.icon-chip.sm svg { width: 15px; height: 15px; }
+
+.panel > h2 { display: flex; align-items: center; gap: 8px; }
+section.panel { scroll-margin-top: 170px; }
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.topnav {
+    max-width: 1200px; margin: 0 auto; padding: 0 20px 12px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+}
+.topnav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--ink); text-decoration: none;
+    border: 1px solid var(--line); background: #fff;
+    border-radius: 999px; padding: 5px 12px 5px 7px;
+    transition: border-color .15s, background .15s, transform .15s;
+}
+.topnav-link:hover { border-color: #7dd3fc; background: #f0f9ff; text-decoration: none; transform: translateY(-1px); }
+
+.login-card { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 24px 60px rgba(2, 32, 54, .14); }
+.login-card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 6px;
+    background: linear-gradient(90deg, #7c3aed, #0284c7, #059669, #d97706);
+}
+.login-card h1 { display: flex; align-items: center; gap: 10px; }
