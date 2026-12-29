@@ -366,3 +366,25 @@ test('جریان سرتاسری: RFQ ← تطبیق ← پیشنهاد بی‌ن
     const notifs = await req('/api/notifications', { token: buyer.token });
     assert.ok(notifs.data.notifications.length >= 1);
 });
+
+test('توکن از مسیرهای جایگزین (پارامتر URL، بدنه و کوکی) هم پذیرفته می‌شود', async () => {
+    // شبیه‌سازی محیط پیش‌نمایش که هدر Authorization را حذف می‌کند:
+    // درخواست باید با token در query (GET) یا body (POST) یا کوکی هم احراز شود.
+    const { token } = await login('broker@demo.ir');
+
+    const byQuery = await req(`/api/auth/me?token=${encodeURIComponent(token)}`);
+    assert.equal(byQuery.status, 200, JSON.stringify(byQuery.data));
+
+    const byBody = await req('/api/auth/logout', { method: 'POST', body: { token } });
+    assert.equal(byBody.status, 200, JSON.stringify(byBody.data));
+
+    const byCookieRes = await fetch(`${base}/api/auth/me`, { headers: { Cookie: `mvp_token=${token}` } });
+    assert.equal(byCookieRes.status, 200);
+
+    const byHeader = await req('/api/auth/me', { token });
+    assert.equal(byHeader.status, 200);
+
+    const noToken = await req('/api/auth/me');
+    assert.equal(noToken.status, 401);
+    assert.match(noToken.data.error, /وارد شوید/);
+});

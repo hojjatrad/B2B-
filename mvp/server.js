@@ -47,24 +47,35 @@ export function createAppServer(dbPath = ':memory:') {
 
     const server = http.createServer(async (req, res) => {
         const url = new URL(req.url || '/', 'http://localhost');
-        const sendJson = (status, data) => {
-            res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+        const sendJson = (status, data, extraHeaders = {}) => {
+            res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders });
             res.end(JSON.stringify(data, jsonReplacer));
         };
 
         try {
             if (url.pathname.startsWith('/api/')) {
-                // احراز هویت با Bearer token
-                let user = null;
+                const body = req.method === 'GET' ? {} : await readBody(req);
+                // توکن نشست از چند مسیر خوانده می‌شود؛ پراکسی پیش‌نمایش ممکن است هدر
+                // Authorization را حذف کند، پس به یک مسیر متکی نیستیم:
+                // هدر Authorization / X-Auth-Token، کوکی، پارامتر token در URL، فیلد token در بدنه.
+                let token = '';
                 const auth = req.headers.authorization || '';
-                if (auth.startsWith('Bearer ')) {
+                if (auth.startsWith('Bearer ')) token = auth.slice(7).trim();
+                if (!token) token = String(req.headers['x-auth-token'] || '').trim();
+                if (!token && req.headers.cookie) {
+                    const m = req.headers.cookie.match(/(?:^|;\s*)mvp_token=([^;]+)/);
+                    if (m) { try { token = decodeURIComponent(m[1]); } catch { token = m[1]; } }
+                }
+                if (!token) token = url.searchParams.get('token') || '';
+                if (!token && body && typeof body === 'object') token = String(body.token || body._token || '');
+                let user = null;
+                if (token) {
                     const row = store.get(
-                        `SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?`,
-                        auth.slice(7),
+                        'SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?',
+                        token,
                     );
                     if (row) user = row;
                 }
-                const body = req.method === 'GET' ? {} : await readBody(req);
                 const result = await api.handle({
                     method: req.method,
                     path: url.pathname,
@@ -73,7 +84,14 @@ export function createAppServer(dbPath = ':memory:') {
                     user,
                     ip: req.socket.remoteAddress,
                 });
-                return sendJson(result.status, result.body);
+                const extraHeaders = {};
+                if (url.pathname === '/api/auth/login' && result.status === 200 && result.body && result.body.token) {
+                    extraHeaders['Set-Cookie'] = `mvp_token=${result.body.token}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=86400`;
+                }
+                if (url.pathname === '/api/auth/logout') {
+                    extraHeaders['Set-Cookie'] = 'mvp_token=; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=0';
+                }
+                return sendJson(result.status, result.body, extraHeaders);
             }
 
             // فایل‌های استاتیک فرانت‌اند (+ fallback به index برای SPA)

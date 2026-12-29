@@ -71,14 +71,24 @@ const userName = (id) => S.users.find((u) => Number(u.id) === Number(id))?.name 
 
 async function api(path, method = 'GET', body) {
     const opts = { method, headers: {} };
-    if (S.token) opts.headers.Authorization = `Bearer ${S.token}`;
+    if (S.token) {
+        opts.headers.Authorization = `Bearer ${S.token}`;
+        opts.headers['X-Auth-Token'] = S.token;
+    }
+    let url = path;
+    if (method === 'GET' && S.token) {
+        url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(S.token);
+    }
     if (body !== undefined) {
         opts.headers['Content-Type'] = 'application/json';
-        opts.body = JSON.stringify(body);
+        const payload = (body && typeof body === 'object' && !Array.isArray(body))
+            ? { ...body, ...(S.token ? { token: S.token } : {}) }
+            : body;
+        opts.body = JSON.stringify(payload);
     }
     let res;
     try {
-        res = await fetch(path, opts);
+        res = await fetch(url, opts);
     } catch {
         throw new Error('اتصال به سرور برقرار نشد؛ لطفاً صفحه را تازه‌سازی کنید و دوباره تلاش کنید.');
     }
@@ -141,6 +151,7 @@ async function doLogin(emailRaw, passwordRaw) {
     if (!res.ok) throw new Error(data.error || 'ورود ناموفق بود.');
     S.token = data.token;
     tokenStore.set(S.token);
+    try { document.cookie = 'mvp_token=' + encodeURIComponent(S.token) + '; path=/; max-age=86400'; } catch { /* کوکی در دسترس نیست */ }
     await loadAll();
     S.toast = { type: 'ok', msg: `خوش آمدید، ${S.user.name} (${ROLE_FA[S.user.role] || S.user.role})` };
     render();
@@ -149,6 +160,7 @@ async function doLogin(emailRaw, passwordRaw) {
 function logout() {
     S.token = '';
     tokenStore.clear();
+    try { document.cookie = 'mvp_token=; path=/; max-age=0'; } catch { /* کوکی در دسترس نیست */ }
     S.user = null;
     render();
 }
