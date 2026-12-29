@@ -1,0 +1,19 @@
+# بازارگاه B2B — نسخهٔ هاست اشتراکی (PHP خالص)
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # فایل‌های واقعی (assets و...) مستقیم سرو شوند
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# امنیت پایه
+<FilesMatch "(^\.ht|config\.php|\.env|\.db$|\.sqlite$)">
+    Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag display_errors Off
+</IfModule>
